@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Meta Business Suite Content Table Cleaner & Pager
 // @namespace    https://github.com/Daidaros/meta-business-suite-content-table-cleaner
-// @version      2.5.0
+// @version      2.5.1
 // @description  Hide promotion and overflow controls, then paginate Meta Business Suite content only when more than seven rows are loaded.
 // @author       Daidaros
 // @homepageURL  https://github.com/Daidaros/meta-business-suite-content-table-cleaner
@@ -119,9 +119,9 @@
         font: 14px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         gap: 10px;
         padding: 8px 10px;
-        position: relative;
+        position: fixed;
+        z-index: 2147483647;
         width: fit-content;
-        margin: 12px 16px 16px auto;
       }
 
       #${PAGER_ID} button {
@@ -156,7 +156,7 @@
     const grid = document.querySelector('[role="grid"]');
     if (!grid) return null;
     if (pager) {
-      if (pager.previousElementSibling !== grid) grid.insertAdjacentElement('afterend', pager);
+      positionPager(pager, grid);
       return pager;
     }
 
@@ -174,8 +174,19 @@
       if (action === 'next') page += 1;
       applyPagination();
     });
-    grid.insertAdjacentElement('afterend', pager);
+    document.body.append(pager);
+    positionPager(pager, grid);
     return pager;
+  }
+
+  function positionPager(pager, grid) {
+    const visibleRows = dataRows().filter((row) => row.getAttribute(PAGE_HIDDEN) !== 'true');
+    const lastRow = visibleRows[visibleRows.length - 1];
+    const gridRect = grid.getBoundingClientRect();
+    const bottom = lastRow ? lastRow.getBoundingClientRect().bottom : gridRect.bottom;
+    const height = pager.offsetHeight || 46;
+    pager.style.top = Math.max(0, Math.min(bottom + 8, window.innerHeight - height - 8)) + 'px';
+    pager.style.right = Math.max(8, window.innerWidth - gridRect.right + 12) + 'px';
   }
 
   function removePager() {
@@ -201,6 +212,7 @@
       row.setAttribute(PAGE_HIDDEN, String(!visible));
     });
 
+    positionPager(pager, document.querySelector('[role="grid"]'));
     pager.querySelector('[data-page-label]').textContent = `Página ${page + 1} de ${totalPages}`;
     pager.querySelector('[data-action="previous"]').disabled = page === 0;
     pager.querySelector('[data-action="next"]').disabled = page >= totalPages - 1;
@@ -220,6 +232,8 @@
     });
   }
 
+  window.addEventListener('resize', update);
+  window.addEventListener('scroll', update, true);
   update();
   new MutationObserver(update).observe(document.documentElement, {
     childList: true,
