@@ -2,12 +2,12 @@
 
 Userscript for Tampermonkey that cleans up the Meta Business Suite content tables in **Insights → Content** and **Content → Published posts**.
 
-It works locally in your browser: it hides promotion buttons and overflow menus, then displays the loaded content rows eight at a time with a simple pager when pagination is needed.
+It works locally in your browser: it hides promotion buttons and overflow menus, then displays the loaded content rows seven at a time with a simple pager when pagination is needed.
 
 ## Features
 
 - Hides **Promote / Boost** controls, row overflow menus (the three dots), and the floating Meta AI chatbot button.
-- Adds **Previous / Next** controls and shows eight rows per page only when more than eight rows are loaded. The controls are removed when eight or fewer rows are available.
+- Adds **Previous / Next** controls and shows seven rows per page only when more than seven rows are loaded. The controls are removed when seven or fewer rows are available.
 - Recognizes common promotion labels in English, Spanish, Portuguese, French, German, Italian, Dutch, several Nordic and Central European languages, Turkish, Indonesian, Vietnamese, Russian, Chinese, Japanese, Korean, Arabic and Hebrew.
 - Runs only on Meta Business Suite's Content Insights and Published posts pages.
 - Does not change posts, account settings, or analytics data.
@@ -21,7 +21,7 @@ It works locally in your browser: it hides promotion buttons and overflow menus,
 5. Save the script and make sure it is enabled.
 6. Open or reload Meta Business Suite → Insights → Content or Content → Published posts.
 
-The pager appears at the bottom-right corner of the screen.
+The pager appears directly below the table.
 
 ## Privacy and permissions
 
