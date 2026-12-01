@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Meta Business Suite Content Table Cleaner & Pager
 // @namespace    https://github.com/Daidaros/meta-business-suite-content-table-cleaner
-// @version      2.4.0
-// @description  Hide promotion and overflow controls, then paginate Meta Business Suite content only when more than eight rows are loaded.
+// @version      2.5.0
+// @description  Hide promotion and overflow controls, then paginate Meta Business Suite content only when more than seven rows are loaded.
 // @author       Daidaros
 // @homepageURL  https://github.com/Daidaros/meta-business-suite-content-table-cleaner
 // @updateURL    https://raw.githubusercontent.com/Daidaros/meta-business-suite-content-table-cleaner/main/ocultar-controles-meta.user.js
@@ -21,7 +21,7 @@
   const PAGER_ID = 'ocultar-controles-meta-pager';
   const PAGE_HIDDEN = 'data-ocultar-controles-meta-page-hidden';
   const CHATBOT_HIDDEN = 'data-ocultar-controles-meta-chatbot';
-  const ROWS_PER_PAGE = 8;
+  const ROWS_PER_PAGE = 7;
   const PROMOTION_LABELS = new Set([
     // English, Spanish, Portuguese, French, German, Italian and Dutch
     'boost', 'boost post', 'promocionar', 'promover', 'booster', 'promouvoir',
@@ -112,16 +112,16 @@
         background: #ffffff;
         border: 1px solid #ccd0d5;
         border-radius: 8px;
-        bottom: 16px;
+
         box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
         color: #1c1e21;
         display: flex;
         font: 14px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         gap: 10px;
         padding: 8px 10px;
-        position: fixed;
-        right: 16px;
-        z-index: 2147483647;
+        position: relative;
+        width: fit-content;
+        margin: 12px 16px 16px auto;
       }
 
       #${PAGER_ID} button {
@@ -153,7 +153,12 @@
 
   function ensurePager() {
     let pager = document.getElementById(PAGER_ID);
-    if (pager) return pager;
+    const grid = document.querySelector('[role="grid"]');
+    if (!grid) return null;
+    if (pager) {
+      if (pager.previousElementSibling !== grid) grid.insertAdjacentElement('afterend', pager);
+      return pager;
+    }
 
     pager = document.createElement('div');
     pager.id = PAGER_ID;
@@ -169,7 +174,7 @@
       if (action === 'next') page += 1;
       applyPagination();
     });
-    document.body.append(pager);
+    grid.insertAdjacentElement('afterend', pager);
     return pager;
   }
 
@@ -187,6 +192,7 @@
     }
 
     const pager = ensurePager();
+    if (!pager) return;
     const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
     page = Math.max(0, Math.min(page, totalPages - 1));
 
