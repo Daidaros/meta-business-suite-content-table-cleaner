@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Meta Business Suite Content Table Cleaner & Pager
 // @namespace    https://github.com/Daidaros/meta-business-suite-content-table-cleaner
-// @version      2.6.0
+// @version      2.6.1
 // @description  Hide promotion and overflow controls, then paginate Meta Business Suite content only when more than seven rows are loaded.
 // @author       Daidaros
 // @homepageURL  https://github.com/Daidaros/meta-business-suite-content-table-cleaner
@@ -113,15 +113,14 @@
         background: #ffffff;
         border: 1px solid #ccd0d5;
         border-radius: 8px;
-
-        box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
         color: #1c1e21;
         display: flex;
         font: 14px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         gap: 10px;
+        justify-content: flex-end;
+        margin: 0 0 8px auto;
         padding: 8px 10px;
-        position: fixed;
-        z-index: 2147483647;
         width: fit-content;
       }
 
@@ -157,7 +156,9 @@
     const grid = document.querySelector('[role="grid"]');
     if (!grid) return null;
     if (pager) {
-      positionPager(pager, grid);
+      // Meta can replace the table while retaining the pager. Keep it immediately
+      // before the current grid, where it stays visible without covering content.
+      if (pager.nextElementSibling !== grid) grid.parentNode.insertBefore(pager, grid);
       return pager;
     }
 
@@ -175,16 +176,8 @@
       if (action === 'next') page += 1;
       applyPagination();
     });
-    document.body.append(pager);
-    positionPager(pager, grid);
+    grid.parentNode.insertBefore(pager, grid);
     return pager;
-  }
-
-  function positionPager(pager, grid) {
-    const gridRect = grid.getBoundingClientRect();
-    const height = pager.offsetHeight || 46;
-    pager.style.top = Math.max(8, gridRect.top - height - 8) + 'px';
-    pager.style.right = Math.max(8, window.innerWidth - gridRect.right + 12) + 'px';
   }
 
   function removePager() {
@@ -210,7 +203,6 @@
       row.setAttribute(PAGE_HIDDEN, String(!visible));
     });
 
-    positionPager(pager, document.querySelector('[role="grid"]'));
     pager.querySelector('[data-page-label]').textContent = `Página ${page + 1} de ${totalPages}`;
     pager.querySelector('[data-action="previous"]').disabled = page === 0;
     pager.querySelector('[data-action="next"]').disabled = page >= totalPages - 1;
@@ -231,7 +223,6 @@
   }
 
   window.addEventListener('resize', update);
-  window.addEventListener('scroll', update, true);
   update();
   new MutationObserver(update).observe(document.documentElement, {
     childList: true,
