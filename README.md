@@ -21,7 +21,7 @@ It works locally in your browser: it hides promotion buttons and overflow menus,
 5. Save the script and make sure it is enabled.
 6. Open or reload Meta Business Suite → Insights → Content or Content → Published posts.
 
-The pager appears directly below the table.
+The pager appears above the table.
 
 ## Privacy and permissions
 
