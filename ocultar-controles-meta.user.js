@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Meta Business Suite Content Table Cleaner & Pager
 // @namespace    https://github.com/Daidaros/meta-business-suite-content-table-cleaner
-// @version      2.5.1
+// @version      2.6.0
 // @description  Hide promotion and overflow controls, then paginate Meta Business Suite content only when more than seven rows are loaded.
 // @author       Daidaros
 // @homepageURL  https://github.com/Daidaros/meta-business-suite-content-table-cleaner
@@ -56,6 +56,7 @@
 
   function markChatbot() {
     for (const candidate of document.querySelectorAll('[aria-label], [title], img[alt]')) {
+      if (candidate.closest('#' + PAGER_ID)) continue;
       const label = [
         candidate.getAttribute('aria-label'),
         candidate.getAttribute('title'),
@@ -180,12 +181,9 @@
   }
 
   function positionPager(pager, grid) {
-    const visibleRows = dataRows().filter((row) => row.getAttribute(PAGE_HIDDEN) !== 'true');
-    const lastRow = visibleRows[visibleRows.length - 1];
     const gridRect = grid.getBoundingClientRect();
-    const bottom = lastRow ? lastRow.getBoundingClientRect().bottom : gridRect.bottom;
     const height = pager.offsetHeight || 46;
-    pager.style.top = Math.max(0, Math.min(bottom + 8, window.innerHeight - height - 8)) + 'px';
+    pager.style.top = Math.max(8, gridRect.top - height - 8) + 'px';
     pager.style.right = Math.max(8, window.innerWidth - gridRect.right + 12) + 'px';
   }
 
